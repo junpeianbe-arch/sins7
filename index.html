@@ -8,32 +8,30 @@
 <meta name="theme-color" content="#0b1430">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 静かで凛とした、自分との約束帳
    IDEA: 七つの封印が円環に並ぶ「誓いの盤」
    PICTURE: 中央に衝動タイマー、周囲に七つの封印ボタン
-   COLOUR and TYPE: 深い藍の地、封印ごとの色、Shippori Mincho＋Zen Kaku Gothic
+   COLOUR and TYPE: 深い藍の地、封印ごとの色、Meiryo UI
    LAYOUT: 盤→今日の戦績→誓い（if-then）→14日の記録 */
 :root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0b1430);--card:light-dark(#fff,#13204a);--ink:light-dark(#0f1a3a,#e9eefb);--sub:light-dark(#51607f,#a8b4d6);--line:light-dark(#d5deec,#25336a);--acc:#2f6bff;--win:#1f9d6b;--lose:#d9534f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Shippori Mincho B1",serif;line-height:1.1;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Meiryo UI",Meiryo,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Meiryo UI",Meiryo,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:clamp(28px,5vw,40px)}h2{font-size:24px;margin-bottom:12px}
 .band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1000px;margin:auto}
 .top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 .sub{color:var(--sub);font-size:14px;margin:6px 0 0}
 .board{position:relative;width:min(92vw,520px);aspect-ratio:1;margin:18px auto 0}
 .ring{position:absolute;inset:12%;border-radius:50%;border:2px dashed var(--line)}
-.seal{position:absolute;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;color:#fff;font:700 clamp(15px,3.6vw,20px)/1.1 "Shippori Mincho B1",serif;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.35);display:grid;place-items:center;align-content:center;gap:2px;transition:transform .15s}
-.seal small{font:500 11px "Zen Kaku Gothic New";opacity:.9}
+.seal{position:absolute;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;color:#fff;font:700 clamp(15px,3.6vw,20px)/1.1 "Meiryo UI",Meiryo,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.35);display:grid;place-items:center;align-content:center;gap:2px;transition:transform .15s}
+.seal small{font:500 11px "Meiryo UI",Meiryo,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;opacity:.9}
 .seal:active{transform:translate(-50%,-46%)}
 .seal.focus::after{content:"欲";position:absolute;top:-4px;right:-4px;background:#fff;color:#0f1a3a;font-size:11px;border-radius:9px;padding:1px 6px}
 .seal:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .core{position:absolute;inset:30%;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;text-align:center;padding:8%;box-shadow:0 10px 30px rgba(10,20,60,.15)}
-.core b{font:800 clamp(30px,8vw,46px)/1 "Shippori Mincho B1",serif;font-variant-numeric:tabular-nums}
+.core b{font:800 clamp(30px,8vw,46px)/1 "Meiryo UI",Meiryo,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .core p{margin:4px 0 0;font-size:13px;color:var(--sub)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
 .plan{font-size:17px;border-left:4px solid var(--c,var(--acc));padding:6px 12px;margin:10px 0;white-space:pre-wrap}
@@ -43,7 +41,7 @@ h1{font-size:clamp(28px,5vw,40px)}h2{font-size:24px;margin-bottom:12px}
 .breath{font-size:15px;color:var(--sub);min-height:1.6em}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-.stat .n{font:800 26px "Shippori Mincho B1";font-variant-numeric:tabular-nums}
+.stat .n{font:800 26px "Meiryo UI",Meiryo,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .stat .k{font-size:13px;color:var(--sub)}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .vows{display:grid;gap:10px}
