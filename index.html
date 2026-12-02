@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>七つの大罪に勝つ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1430">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 静かで凛とした、自分との約束帳
+   IDEA: 七つの封印が円環に並ぶ「誓いの盤」
+   PICTURE: 中央に衝動タイマー、周囲に七つの封印ボタン
+   COLOUR and TYPE: 深い藍の地、封印ごとの色、Shippori Mincho＋Zen Kaku Gothic
+   LAYOUT: 盤→今日の戦績→誓い（if-then）→14日の記録 */
+:root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0b1430);--card:light-dark(#fff,#13204a);--ink:light-dark(#0f1a3a,#e9eefb);--sub:light-dark(#51607f,#a8b4d6);--line:light-dark(#d5deec,#25336a);--acc:#2f6bff;--win:#1f9d6b;--lose:#d9534f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Shippori Mincho B1",serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px)}h2{font-size:24px;margin-bottom:12px}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1000px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.sub{color:var(--sub);font-size:14px;margin:6px 0 0}
+.board{position:relative;width:min(92vw,520px);aspect-ratio:1;margin:18px auto 0}
+.ring{position:absolute;inset:12%;border-radius:50%;border:2px dashed var(--line)}
+.seal{position:absolute;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;color:#fff;font:700 clamp(15px,3.6vw,20px)/1.1 "Shippori Mincho B1",serif;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.35);display:grid;place-items:center;align-content:center;gap:2px;transition:transform .15s}
+.seal small{font:500 11px "Zen Kaku Gothic New";opacity:.9}
+.seal:active{transform:translate(-50%,-46%)}
+.seal.focus::after{content:"欲";position:absolute;top:-4px;right:-4px;background:#fff;color:#0f1a3a;font-size:11px;border-radius:9px;padding:1px 6px}
+.seal:focus-visible,button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.core{position:absolute;inset:30%;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;text-align:center;padding:8%;box-shadow:0 10px 30px rgba(10,20,60,.15)}
+.core b{font:800 clamp(30px,8vw,46px)/1 "Shippori Mincho B1",serif;font-variant-numeric:tabular-nums}
+.core p{margin:4px 0 0;font-size:13px;color:var(--sub)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.plan{font-size:17px;border-left:4px solid var(--c,var(--acc));padding:6px 12px;margin:10px 0;white-space:pre-wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 16px inherit;cursor:pointer;flex:1 1 140px}
+.btn.win{background:var(--win);color:#fff;border:0}.btn.lose{background:var(--lose);color:#fff;border:0}.btn.pri{background:var(--acc);color:#fff;border:0}
+.breath{font-size:15px;color:var(--sub);min-height:1.6em}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat .n{font:800 26px "Shippori Mincho B1";font-variant-numeric:tabular-nums}
+.stat .k{font-size:13px;color:var(--sub)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.vows{display:grid;gap:10px}
+.vow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.vow header{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.vow header span{font-size:13px;color:var(--sub);font-weight:500}
+textarea{width:100%;min-height:72px;margin-top:8px;font:16px/1.5 inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+.cell{display:inline-block;min-width:26px;border-radius:6px;padding:1px 4px;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--sub)}
+.log{list-style:none;padding:0;margin:0}.log li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.log time{color:var(--sub);font-size:13px;white-space:nowrap}
+.status{font-size:12px;color:var(--sub)}
+@media(prefers-reduced-motion:no-preference){.pulse{animation:p 8s ease-in-out infinite}@keyframes p{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}}
+</style>
+</head>
+<body>
+<section class="band">
+  <div class="top">
+    <div><h1>七つの大罪に勝つ</h1><p class="sub">衝動が来たら、その罪の封印を押す。10分だけ待って、勝敗を記録する。</p></div>
+    <span class="status" id="status">保存：このスマホ内</span>
+  </div>
+  <div class="board" id="board"><div class="ring"></div><div class="core" id="core"></div></div>
+  <div id="session"></div>
+</section>
+
+<section class="band">
+  <h2>今日の戦績</h2>
+  <div class="stats" id="stats"></div>
+</section>
+
+<section class="band">
+  <h2>誓い（もし〜なら、〜する）</h2>
+  <p class="note">衝動が来た瞬間に表示される行動ルールです。初期文は例なので、自分の言葉に書き換えてください。</p>
+  <div class="vows" id="vows"></div>
+</section>
+
+<section class="band">
+  <h2>14日間の記録</h2>
+  <p class="note">数字は「勝ち／負け」。緑が濃いほど勝ちが多い日です。</p>
+  <div class="scroll"><table id="hist"></table></div>
+  <h2 style="margin-top:28px">最近の記録</h2>
+  <ul class="log" id="log"></ul>
+</section>
+
+<section class="band">
+  <h2>バックアップ</h2>
+  <p class="note">記録はこのスマホの中だけに保存されます。機種変更やブラウザのデータ削除に備えて、ときどき書き出してください。</p>
+  <div class="row"><button class="btn pri" id="exp">記録を書き出す</button><label class="btn" style="display:grid;place-items:center">読み込む<input type="file" id="imp" accept="application/json" hidden></label></div>
+  <p class="note" id="bmsg"></p>
+</section>
+
+<script>
+{
+const SINS=[
+ {id:'gluttony',n:'暴食',v:'節制',c:'#e07a2f',yoku:1,p:'食べたくなったら、まず水を1杯飲んで10分待つ。\nそれでも食べるなら、皿に出して座って食べる。'},
+ {id:'greed',n:'強欲',v:'足るを知る',c:'#c99a1a',yoku:1,p:'欲しい物を見つけたら、カートに入れて48時間置く。\n「本当に必要か」を翌々日に判断する。'},
+ {id:'lust',n:'色欲',v:'自制',c:'#d14b7c',yoku:1,p:'誘惑を感じたら、スマホを別の部屋に置いて外を5分歩く。'},
+ {id:'sloth',n:'怠惰',v:'勤勉',c:'#5b8a72',p:'やる気が出ないときは、タイマー5分だけ着手する。'},
+ {id:'wrath',n:'憤怒',v:'忍耐',c:'#c0392b',p:'カッとしたら、返信せず6秒数えて深呼吸3回。'},
+ {id:'envy',n:'嫉妬',v:'感謝',c:'#2e9e9a',p:'人を羨んだら、自分が持っている物を3つ書き出す。'},
+ {id:'pride',n:'傲慢',v:'謙虚',c:'#6b5bd6',p:'自分が正しいと思ったら、相手の言い分を一度要約して返す。'}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S={logs:[],plans:{}};
+let ref=null,saving=false,pending=false,active=null,tick=null;
+
+function load(){try{const j=JSON.parse(localStorage.getItem('sins7')||'null');if(j)S=Object.assign({logs:[],plans:{}},j)}catch(e){}}
+function saveLocal(){try{localStorage.setItem('sins7',JSON.stringify(S))}catch(e){}}
+async function save(){
+  S.logs=S.logs.slice(-800);saveLocal();
+  if(!ref)return;
+  if(saving){pending=true;return}
+  saving=true;
+  try{await ref.set({logs:S.logs,plans:S.plans,updated:Date.now()});$('#status').textContent='保存：クラウド（自分専用）'}
+  catch(e){$('#status').textContent='クラウド保存に失敗（この端末には保存済み）'}
+  saving=false;if(pending){pending=false;save()}
+}
+const plan=id=>S.plans[id]??SINS.find(s=>s.id===id).p;
+
+function renderBoard(){
+  const b=$('#board');b.querySelectorAll('.seal').forEach(e=>e.remove());
+  SINS.forEach((s,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/7,x=50+38*Math.cos(a),y=50+38*Math.sin(a);
+    const el=document.createElement('button');
+    el.className='seal'+(s.yoku?' focus':'');el.style.cssText=`left:${x}%;top:${y}%;background:${s.c}`;
+    el.innerHTML=`${s.n}<small>→${s.v}</small>`;el.setAttribute('aria-label',s.n+'の衝動が来た');
+    el.onclick=()=>start(s.id);b.appendChild(el);
+  });
+  renderCore();
+}
+function renderCore(){
+  const c=$('#core');
+  if(!active){
+    const t=S.logs.filter(l=>day(l.t)===day(Date.now()));
+    const w=t.filter(l=>l.r==='win').length;
+    c.innerHTML=`<div><b>${w}</b><p>今日の勝ち</p><p>封印を押して開始</p></div>`;return;
+  }
+  const s=SINS.find(x=>x.id===active.id),left=Math.max(0,active.end-Date.now());
+  const m=Math.floor(left/60000),sec=Math.floor(left%60000/1000);
+  c.innerHTML=`<div class="pulse"><p style="color:${s.c};font-weight:700">${s.n}</p><b>${m}:${String(sec).padStart(2,'0')}</b><p>${left?'波が引くのを待つ':'時間です'}</p></div>`;
+}
+const BREATH=['4秒吸う','4秒止める','6秒吐く','体のどこに衝動があるか観察する','衝動は波。ピークは数分で過ぎる','今ここで決めなくていい'];
+function start(id){
+  active={id,start:Date.now(),end:Date.now()+10*60000};
+  const s=SINS.find(x=>x.id===id);
+  $('#session').innerHTML=`<div class="panel" style="--c:${s.c}">
+    <strong>${s.n}の衝動。あなたの誓い：</strong>
+    <div class="plan">${esc(plan(id))}</div>
+    <div class="breath" id="breath">${BREATH[0]}</div>
+    <div class="row"><button class="btn win" data-r="win">勝った（耐えた）</button><button class="btn lose" data-r="lose">負けた</button></div>
+    <div class="row"><button class="btn" data-r="cancel">取り消す</button><button class="btn" data-r="ext">+5分</button></div></div>`;
+  $('#session').querySelectorAll('button').forEach(b=>b.onclick=()=>finish(b.dataset.r));
+  clearInterval(tick);let k=0;
+  tick=setInterval(()=>{renderCore();k++;if(k%6===0){const e=$('#breath');if(e)e.textContent=BREATH[(k/6)%BREATH.length]}},1000);
+  renderCore();$('#board').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function finish(r){
+  if(r==='ext'){active.end=Math.max(active.end,Date.now())+5*60000;renderCore();return}
+  clearInterval(tick);
+  if(r!=='cancel'){S.logs.push({t:Date.now(),s:active.id,r,w:Math.round((Date.now()-active.start)/1000)});save()}
+  const s=SINS.find(x=>x.id===active.id);
+  $('#session').innerHTML=r==='cancel'?'':`<div class="panel"><strong>${r==='win'?'よく耐えました。'+s.v+'が一つ積み上がりました。':'記録できたこと自体が前進です。次の誓いを見直してみてください。'}</strong></div>`;
+  active=null;renderAll();
+}
+function streak(id){
+  let n=0;const d=new Date();
+  const hasUse=S.logs.some(l=>l.s===id);if(!hasUse)return 0;
+  for(let i=0;i<365;i++){const k=day(d-i*864e5);const ls=S.logs.filter(l=>l.s===id&&day(l.t)===k);if(ls.some(l=>l.r==='lose'))break;n++;if(k===day(Math.min(...S.logs.filter(l=>l.s===id).map(l=>l.t))))break}
+  return n;
+}
+function renderStats(){
+  const today=day(Date.now());
+  $('#stats').innerHTML=SINS.map(s=>{
+    const t=S.logs.filter(l=>l.s===s.id&&day(l.t)===today);
+    const w=t.filter(l=>l.r==='win').length,l=t.length-w;
+    return `<div class="stat"><div class="k"><span class="dot" style="background:${s.c}"></span>${s.n}</div><div class="n">${w}<span class="k"> 勝</span> ${l}<span class="k"> 敗</span></div><div class="k">負けなし ${streak(s.id)}日</div></div>`}).join('');
+}
+function renderVows(){
+  $('#vows').innerHTML=SINS.map(s=>`<div class="vow"><header><span style="color:${s.c};font-size:16px;font-weight:700">${s.n}${s.yoku?'（欲）':''}</span><span>美徳：${s.v}</span></header><textarea id="v-${s.id}" aria-label="${s.n}の誓い">${esc(plan(s.id))}</textarea></div>`).join('');
+  SINS.forEach(s=>{let to;$('#v-'+s.id).oninput=e=>{clearTimeout(to);to=setTimeout(()=>{S.plans[s.id]=e.target.value;save()},800)}});
+}
+function renderHist(){
+  const days=[...Array(14)].map((_,i)=>day(Date.now()-(13-i)*864e5));
+  let h='<tr><th>罪</th>'+days.map(d=>`<th>${+d.slice(8)}</th>`).join('')+'</tr>';
+  h+=SINS.map(s=>'<tr><td><span class="dot" style="background:'+s.c+'"></span>'+s.n+'</td>'+days.map(d=>{
+    const ls=S.logs.filter(l=>l.s===s.id&&day(l.t)===d);if(!ls.length)return '<td>·</td>';
+    const w=ls.filter(l=>l.r==='win').length,l=ls.length-w,a=w/ls.length;
+    return `<td><span class="cell" style="background:rgba(31,157,107,${.15+a*.6});color:${a>.6?'#fff':'inherit'}">${w}/${l}</span></td>`}).join('')+'</tr>').join('');
+  $('#hist').innerHTML=h;
+  const L=S.logs.slice(-10).reverse();
+  $('#log').innerHTML=L.length?L.map(l=>{const s=SINS.find(x=>x.id===l.s)||{n:'?',c:'#888'};const d=new Date(l.t);
+    return `<li><span><span class="dot" style="background:${s.c}"></span>${s.n}：${l.r==='win'?'勝ち':'負け'}（${Math.round(l.w/60)}分待った）</span><time>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</time></li>`}).join(''):'<li><span class="note">まだ記録がありません。最初の衝動が来たら、封印を押してください。</span></li>';
+}
+function renderAll(){renderBoard();renderStats();renderHist()}
+
+load();renderAll();renderVows();
+
+$('#exp').onclick=()=>{
+  const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sins7-'+day(Date.now())+'.json';
+  document.body.appendChild(a);a.click();a.remove();$('#bmsg').textContent='書き出しました（'+S.logs.length+'件）';
+};
+$('#imp').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.logs))throw 0;
+    const seen=new Set(S.logs.map(l=>l.t+l.s));
+    S.logs=[...S.logs,...d.logs.filter(l=>l&&typeof l.t==='number'&&!seen.has(l.t+l.s))].sort((a,b)=>a.t-b.t);
+    S.plans=Object.assign({},d.plans||{},S.plans);save();renderAll();renderVows();
+    $('#bmsg').textContent='読み込みました（合計'+S.logs.length+'件）';
+  }catch(err){$('#bmsg').textContent='読み込めませんでした。書き出したファイルを選んでください。'}
+  e.target.value='';
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
